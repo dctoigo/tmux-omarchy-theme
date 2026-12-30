@@ -83,6 +83,35 @@ return {
 }
 ```
 
+### Opcional: respiro entre o Neovim e a barra do painel (LazyVim)
+
+O tmux não tem espaçamento interno para painéis, então a barra de status do Neovim encosta na barra do painel. Para deixar uma linha em branco entre elas quando estiver no tmux, crie `~/.config/nvim/lua/plugins/tmux-spacing.lua` e reabra o Neovim:
+
+```lua
+-- Inside tmux, keep the command line row free so there is a blank line between
+-- lualine and the pane bar. Noice sets cmdheight to 0 when it starts, one
+-- scheduled step after VeryLazy, so set it back two steps after.
+return {
+	"folke/noice.nvim",
+	init = function()
+		if not vim.env.TMUX then
+			return
+		end
+		vim.api.nvim_create_autocmd("User", {
+			pattern = "VeryLazy",
+			once = true,
+			callback = function()
+				vim.schedule(function()
+					vim.schedule(function()
+						vim.o.cmdheight = 1
+					end)
+				end)
+			end,
+		})
+	end,
+}
+```
+
 ## Ajustes
 
 Coloque as mudanças no `tmux.conf` depois da linha que carrega o tema.
