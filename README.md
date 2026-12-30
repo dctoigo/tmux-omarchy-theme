@@ -59,6 +59,30 @@ set -gw automatic-rename on
 set -gw automatic-rename-format '#{b:pane_current_path}'
 ```
 
+### Opcional: diretório repetido no Neovim (LazyVim)
+
+Com o foco na árvore de arquivos (neo-tree), a barra de status do Neovim mostra só o diretório, que a barra do painel já exibe. Para mostrar ali o modo e a branch quando estiver no tmux, crie `~/.config/nvim/lua/plugins/lualine-tmux.lua` e reabra o Neovim:
+
+```lua
+-- Inside tmux, the pane bar already shows the working directory. Lualine's
+-- neo-tree extension shows only that, so swap it for the mode and git branch.
+return {
+	"nvim-lualine/lualine.nvim",
+	opts = function(_, opts)
+		if not vim.env.TMUX then
+			return
+		end
+		opts.extensions = vim.tbl_filter(function(extension)
+			return extension ~= "neo-tree"
+		end, opts.extensions or {})
+		table.insert(opts.extensions, {
+			filetypes = { "neo-tree" },
+			sections = { lualine_a = { "mode" }, lualine_b = { "branch" } },
+		})
+	end,
+}
+```
+
 ## Ajustes
 
 Coloque as mudanças no `tmux.conf` depois da linha que carrega o tema.
