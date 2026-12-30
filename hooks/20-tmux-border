@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Hook theme-set do Omarchy: atualiza a cor das linhas do tmux na troca de tema.
+dir="$(tmux show -gqv @omarchy_theme_dir 2>/dev/null)"
+[[ -x $dir/scripts/border-color.sh ]] || exit 0
+exec "$dir/scripts/border-color.sh"
